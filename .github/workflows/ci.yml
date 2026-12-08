@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - run: npm ci
+      - name: Build engine (C++ -> WebAssembly) and vendor files
+        run: npm run build
+      - name: Core tests (native, ASan + UBSan, fuzzing)
+        run: make test CXX=clang++
+      - name: Tool tests through the WebAssembly engine
+        run: npm run test:js
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Layout, security and feature tests at 390 / 820 / 1440 px
+        run: npm run test:e2e
+      - name: Prepare site
+        run: mkdir -p dist && cp -r site/* dist/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
