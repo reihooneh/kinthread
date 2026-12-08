@@ -1,0 +1,10 @@
+node_modules/
+build/
+test-results/
+playwright-report/
+dist/
+site/kinthread.wasm
+site/vendor/
+site/fonts/
+*.log
+.DS_Store

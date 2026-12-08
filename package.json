@@ -1,0 +1,23 @@
+{
+  "name": "kinthread",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An open genetics lab in the browser: fifteen heredity tools on one exact-inference core in C++ compiled to WebAssembly.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "make wasm && node scripts/vendor.mjs",
+    "test:core": "make test",
+    "test:js": "node --test tests/*.test.js",
+    "test:e2e": "playwright test",
+    "test": "npm run build && npm run test:core && npm run test:js",
+    "serve": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "5.1.0",
+    "@fontsource/instrument-serif": "5.1.0",
+    "@fontsource/space-mono": "5.1.0",
+    "@playwright/test": "1.63.0",
+    "three": "0.170.0"
+  }
+}
